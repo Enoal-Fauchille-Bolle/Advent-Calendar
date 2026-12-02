@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import {
   closeSync,
   existsSync,
@@ -44,7 +45,8 @@ export class PushStore {
   /** Creates the folder if needed; throws when the server cannot write in it. */
   prepare(): void {
     mkdirSync(this.dir, { recursive: true });
-    const probe = join(this.dir, `.write-test-${String(process.pid)}`);
+    // A random name: two containers sharing the folder both run as PID 1.
+    const probe = join(this.dir, `.write-test-${randomUUID()}`);
     writeFileSync(probe, "");
     unlinkSync(probe);
   }
@@ -92,7 +94,7 @@ export class PushStore {
 
   /** Writes a copy, then renames it over the file: a crash never leaves half a file. */
   #write(subscriptions: Subscription[]): void {
-    const copy = `${this.#file}.${String(process.pid)}.tmp`;
+    const copy = `${this.#file}.${randomUUID()}.tmp`;
     writeFileSync(copy, `${JSON.stringify({ subscriptions }, null, 2)}\n`);
     renameSync(copy, this.#file);
   }
