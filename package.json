@@ -26,21 +26,21 @@
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
     "@eslint/js": "^10.0.1",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.10",
     "@types/web-push": "3.6.4",
     "eslint": "^10.14.0",
     "eslint-config-prettier": "^10.1.8",
-    "lefthook": "^2.2.2",
-    "prettier": "3.9.10",
+    "lefthook": "^2.2.3",
+    "prettier": "3.10.1",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.1",
-    "vitest": "^5.0.5"
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@hono/node-server": "^2.1.6",
-    "hono": "^4.13.16",
-    "image-size": "2.0.4",
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.22",
+    "image-size": "2.1.0",
     "web-push": "3.6.7",
     "zod": "^4.6.7"
   }
