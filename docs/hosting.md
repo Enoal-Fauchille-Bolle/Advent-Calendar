@@ -17,7 +17,7 @@ Environment variables:
 | `ADVENT_HOST`                 | no           | Address to listen on; `127.0.0.1` by default, `0.0.0.0` in the image                               |
 | `ADVENT_PORT`                 | no           | Port; `3000` by default                                                                            |
 
-A login lasts 60 days. Changing `ADVENT_SESSION_SECRET` signs every device out. After five wrong passwords in a row, the login waits 1, then 5, then 15 minutes between tries.
+A login lasts 60 days. Changing `ADVENT_SESSION_SECRET` signs every device out. After five wrong passwords in a row, the login waits 1, then 5, then 15 minutes between tries; an hour with no wrong password starts the count again.
 
 A link to the site shared in a messaging app shows a card with a generic title and description, in the calendar's language, read from the login page. With `ADVENT_PUBLIC_URL` set, the card also shows a picture of the example calendar (`assets/og.png`, made by `node examples/tools/make-screenshot.ts share`): messaging apps need its full address.
 

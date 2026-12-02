@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LoginThrottle } from "./throttle.ts";
+import { FORGET_AFTER_SECONDS, LoginThrottle } from "./throttle.ts";
 
 function setup() {
   let time = 1_000_000;
@@ -72,5 +72,25 @@ describe("LoginThrottle", () => {
     throttle.recordSuccess();
     expect(take(5)).toEqual([0, 0, 0, 0, 0]);
     expect(throttle.take()).toBe(60);
+  });
+
+  it("forgets the failures after an hour with none", () => {
+    const { throttle, wait, take } = setup();
+    take(5);
+    expect(throttle.take()).toBe(60);
+    wait(FORGET_AFTER_SECONDS);
+    expect(take(5)).toEqual([0, 0, 0, 0, 0]);
+    expect(throttle.take()).toBe(60);
+  });
+
+  it("keeps counting failures that come less than an hour apart", () => {
+    const { throttle, wait } = setup();
+    for (let n = 0; n < 5; n += 1) {
+      expect(throttle.take()).toBe(0);
+      wait(FORGET_AFTER_SECONDS - 1);
+    }
+    // The fifth failure set a minute's wait, long past; the sixth sets five minutes.
+    expect(throttle.take()).toBe(0);
+    expect(throttle.take()).toBe(300);
   });
 });

@@ -44,7 +44,7 @@ The login cookie did not stick. The server marks it `Secure` when the proxy send
 
 ### "Too many tries. Try again in … min."
 
-After five wrong passwords in a row, the login waits 1, then 5, then 15 minutes between tries. The count is shared by the whole site, not kept per person, so someone guessing also delays the right password. Restarting the server resets it.
+After five wrong passwords in a row, the login waits 1, then 5, then 15 minutes between tries. The count is shared by the whole site, not kept per person, so someone guessing also delays the right password. An hour with no wrong password, a right one, or a restart of the server resets it.
 
 ### Every device is signed out
 
