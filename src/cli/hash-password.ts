@@ -1,8 +1,49 @@
 // Prints the hash of a password, for ADVENT_PASSWORD_HASH or ADVENT_AUTHOR_PASSWORD_HASH.
-// Usage: pnpm make-hash            (asks for the password)
+// Usage: pnpm make-hash            (asks for the password, without showing it)
 //        printf %s 'secret' | pnpm make-hash
-import { createInterface } from "node:readline/promises";
 import { hashPassword, PASSWORD_MAX_LENGTH } from "../auth/password.ts";
+
+/**
+ * Reads a line from the terminal without showing it, so the password stays off the
+ * screen and out of the scrollback. Backspace erases, Ctrl+C quits.
+ */
+function readHidden(prompt: string): Promise<string> {
+  const { stdin, stderr } = process;
+  stderr.write(prompt);
+  stdin.setRawMode(true);
+  stdin.setEncoding("utf8");
+  stdin.resume();
+  return new Promise((resolve) => {
+    let text = "";
+    const finish = () => {
+      stdin.off("data", onData);
+      stdin.setRawMode(false);
+      stdin.pause();
+      stderr.write("\n");
+    };
+    const onData = (chunk: string) => {
+      // An arrow or another special key: an escape sequence, ignored whole.
+      if (chunk.startsWith("\u001b")) return;
+      for (const char of chunk) {
+        if (char === "\r" || char === "\n" || char === "\u0004") {
+          finish();
+          resolve(text);
+          return;
+        }
+        if (char === "\u0003") {
+          finish();
+          process.exit(130);
+        }
+        if (char === "\u007f" || char === "\b") {
+          text = Array.from(text).slice(0, -1).join("");
+        } else if (char >= " ") {
+          text += char;
+        }
+      }
+    };
+    stdin.on("data", onData);
+  });
+}
 
 async function readPassword(): Promise<string> {
   // Piped in: readline would wait for a line end that `printf %s` never sends.
@@ -13,13 +54,7 @@ async function readPassword(): Promise<string> {
       .toString("utf8")
       .replace(/\r?\n$/, "");
   }
-  const input = createInterface({
-    input: process.stdin,
-    output: process.stderr,
-  });
-  const answer = await input.question("Password: ");
-  input.close();
-  return answer;
+  return readHidden("Password (hidden): ");
 }
 
 const password = await readPassword();

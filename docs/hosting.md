@@ -32,7 +32,7 @@ Read by the compose file from `.env`, not by the server:
 To hash a password:
 
 ```bash
-pnpm make-hash                      # asks for it
+pnpm make-hash                      # asks for it, without showing it
 printf %s 'the password' | pnpm make-hash
 ```
 
