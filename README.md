@@ -108,7 +108,7 @@ Then open `http://127.0.0.1:3000`. `test` shows the doors as they will appear on
 ## Documentation
 
 - [Writing the content](docs/content.md): `calendar.json`, `day.json`, door sizes and animations.
-- [Hosting](docs/hosting.md): configuration, notifications, Docker, updates, backups.
+- [Hosting](docs/hosting.md): configuration, notifications, Docker, from source, updates, backups.
 - [Troubleshooting](docs/troubleshooting.md): what a message in the log means, and the usual fixes.
 
 ## Development
