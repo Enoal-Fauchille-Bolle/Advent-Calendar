@@ -1,0 +1,33 @@
+version: 2
+
+# Version updates: once a week, Dependabot opens pull requests that bump the
+# dependencies to their newest release. Security updates are turned on in the
+# repository settings and do not depend on this file.
+updates:
+  # The packages in package.json (`npm` also covers pnpm-lock.yaml).
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # A release must be 7 days old before it is proposed: a hijacked version is
+    # usually found and pulled within that time.
+    cooldown:
+      default-days: 7
+    # Minor and patch bumps come together in one pull request. Each major bump,
+    # which may break something, gets its own.
+    groups:
+      npm-minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  # The actions in .github/workflows: bumps the pinned commit and its version
+  # comment.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ["*"]
