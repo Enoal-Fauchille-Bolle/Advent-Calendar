@@ -84,12 +84,20 @@ A release keeps:
 - the keys of `calendar.json` and `day.json`;
 - the `ADVENT_*` variables;
 - the `/content` and `/state` paths of the image;
-- the files the server writes in `/state`;
+- the files the server writes in its state folder (`ADVENT_STATE_DIR`);
 - the format of the password hash;
 - the `/healthz` address.
 
-To update, change the version in the `image` line, read the release notes of every version in between, and run `docker compose up -d` again.
+To update:
+
+1. Read the [release notes](https://github.com/Enoal-Fauchille-Bolle/Advent-Calendar/releases) of every version after yours, up to the new one. A **Breaking changes** section says what to change first.
+2. Back up the content folder and `.env` (see [Backups](#backups)).
+3. Install the new version, as it was installed:
+   - **Docker Compose**: change the version in the `image` line of the compose file, then run `docker compose up -d`.
+   - **Another container tool** (Kubernetes, Podman, ...): change the tag of `ghcr.io/enoal-fauchille-bolle/advent-calendar` where the deployment names it, then deploy again.
+   - **From source**: in the checkout, run `git fetch --tags`, `git checkout vX.Y.Z`, `pnpm install --frozen-lockfile` and `pnpm build`, then restart `pnpm start`.
+4. Check that `/healthz` answers `ok`. If it does not, the log says why: see [Troubleshooting](troubleshooting.md).
 
 ## Backups
 
-Two things cannot be rebuilt: the content folder and `.env`. The `state` volume only holds the push subscriptions and the days already sent: without it, each device turns notifications on again. Doors already opened are kept in each visitor's browser, not on the server.
+Two things cannot be rebuilt: the content folder and `.env`. The state folder (`ADVENT_STATE_DIR`, the `state` volume with Docker) only holds the push subscriptions and the days already sent: without it, each device turns notifications on again. Doors already opened are kept in each visitor's browser, not on the server.
