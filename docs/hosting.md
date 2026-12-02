@@ -89,3 +89,7 @@ A release keeps:
 - the `/healthz` address.
 
 To update, change the version in the `image` line, read the release notes of every version in between, and run `docker compose up -d` again.
+
+## Backups
+
+Two things cannot be rebuilt: the content folder and `.env`. The `state` volume only holds the push subscriptions and the days already sent: without it, each device turns notifications on again. Doors already opened are kept in each visitor's browser, not on the server.
