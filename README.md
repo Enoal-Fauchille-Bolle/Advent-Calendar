@@ -80,7 +80,7 @@ Next to it, write `.env` with the hash of the password and a secret for the logi
 
 ```bash
 printf 'ADVENT_PASSWORD_HASH=%s\nADVENT_SESSION_SECRET=%s\n' \
-  "$(printf %s 'the password' | docker run --rm -i ghcr.io/enoal-fauchille-bolle/advent-calendar node dist/cli/hash-password.js)" \
+  "$(printf %s 'the password' | docker run --rm -i ghcr.io/enoal-fauchille-bolle/advent-calendar:0.4.1 node dist/cli/hash-password.js)" \
   "$(openssl rand -base64 48)" > .env
 ```
 

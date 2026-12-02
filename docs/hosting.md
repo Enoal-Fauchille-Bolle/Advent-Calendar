@@ -36,7 +36,7 @@ pnpm make-hash                      # asks for it, without showing it
 printf %s 'the password' | pnpm make-hash
 ```
 
-With the image only: `printf %s 'the password' | docker run --rm -i ghcr.io/enoal-fauchille-bolle/advent-calendar node dist/cli/hash-password.js`.
+With the image only: `printf %s 'the password' | docker run --rm -i ghcr.io/enoal-fauchille-bolle/advent-calendar:0.4.1 node dist/cli/hash-password.js`.
 
 To make a VAPID key: `pnpm make-vapid`, or with the image only `docker run --rm ghcr.io/enoal-fauchille-bolle/advent-calendar node dist/cli/make-vapid.js`. The server computes the public key from it. A new key makes every saved subscription useless until each browser visits again.
 
