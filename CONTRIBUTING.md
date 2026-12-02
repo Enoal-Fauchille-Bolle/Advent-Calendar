@@ -21,7 +21,7 @@ Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Checks
 
-- `pnpm check` runs the type check, eslint, prettier and the tests (vitest). The release workflow runs it too.
+- `pnpm check` runs the type check, eslint, prettier and the tests (vitest). The "CI" workflow runs it on every push to `main` and every pull request, and the release workflow runs it too.
 - Before each commit, a hook formats the staged files with prettier and lints them with eslint.
 - A test keeps the compose file shown in the README equal to `deploy/docker-compose.yml`.
 
