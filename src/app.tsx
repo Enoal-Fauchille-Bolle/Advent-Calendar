@@ -1,5 +1,6 @@
 import { open } from "node:fs/promises";
 import { join } from "node:path";
+import { Readable } from "node:stream";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { deleteCookie, getSignedCookie, setSignedCookie } from "hono/cookie";
@@ -389,15 +390,18 @@ export function createApp(deps: AppDeps): Hono<Env> {
     const start = range?.start ?? 0;
     const end = range?.end ?? media.size - 1;
     const length = Math.max(0, end - start + 1);
-    const bytes = new Uint8Array(length);
-    const file = await open(media.path, "r");
-    try {
-      await file.read(bytes, 0, length, start);
-    } finally {
-      await file.close();
+    headers["Content-Length"] = String(length);
+    // Streamed, so a large file never sits whole in memory. The stream closes the
+    // file when it ends, fails, or the visitor leaves.
+    let body: ReadableStream | Uint8Array<ArrayBuffer> = new Uint8Array(0);
+    if (length > 0) {
+      const file = await open(media.path, "r");
+      body = Readable.toWeb(
+        file.createReadStream({ start, end }),
+      ) as ReadableStream;
     }
-    if (range === null) return c.body(bytes, 200, headers);
-    return c.body(bytes, 206, {
+    if (range === null) return c.body(body, 200, headers);
+    return c.body(body, 206, {
       ...headers,
       "Content-Range": `bytes ${String(start)}-${String(end)}/${String(media.size)}`,
     });

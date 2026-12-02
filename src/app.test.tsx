@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -402,6 +402,20 @@ describe("days", () => {
     const bytes = new Uint8Array(await response.arrayBuffer());
     // The start of every JPEG file.
     expect([...bytes]).toEqual([0xff, 0xd8, 0xff]);
+  });
+
+  it("serves a whole media file, byte for byte", async () => {
+    const app = makeApp();
+    const cookie = await cookieFor(app, "author password");
+    const response = await app.request(`${ORIGIN}/media/3/snow-forest.jpg`, {
+      headers: { cookie },
+    });
+    const file = readFileSync(join(CONTENT, "days", "03", "snow-forest.jpg"));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-length")).toBe(String(file.length));
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(
+      new Uint8Array(file),
+    );
   });
 });
 
