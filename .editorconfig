@@ -1,0 +1,15 @@
+# Whitespace basics for every editor, matching Prettier's defaults
+# (Prettier also reads this file). See https://editorconfig.org.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Two trailing spaces mark a line break in Markdown.
+[*.md]
+trim_trailing_whitespace = false
