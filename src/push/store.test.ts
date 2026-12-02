@@ -1,11 +1,11 @@
-import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { MAX_SUBSCRIPTIONS, PushStore } from "./store.ts";
+import { MAX_SUBSCRIPTIONS, PushStore, subscriptionSchema } from "./store.ts";
 
 const sub = (n: number) => ({
-  endpoint: `https://push.example/${String(n)}`,
+  endpoint: `https://fcm.googleapis.com/fcm/send/${String(n)}`,
   keys: { p256dh: "B".repeat(87), auth: "A".repeat(22) },
 });
 
@@ -71,5 +71,32 @@ describe("PushStore", () => {
     expect(other.claimDay("2026-12-05")).toBe(false);
     expect(s.claimDay("2026-12-05")).toBe(false);
     expect(other.claimDay("2026-12-06")).toBe(true);
+  });
+
+  it("accepts the browsers' push services only", () => {
+    const ok = (endpoint: string) =>
+      subscriptionSchema.safeParse({ ...sub(1), endpoint }).success;
+    expect(ok("https://fcm.googleapis.com/fcm/send/x")).toBe(true);
+    expect(ok("https://updates.push.services.mozilla.com/wpush/v2/x")).toBe(
+      true,
+    );
+    expect(ok("https://web.push.apple.com/x")).toBe(true);
+    expect(ok("https://wns2-par02p.notify.windows.com/w/?token=x")).toBe(true);
+    expect(ok("https://push.apple.com/x")).toBe(false);
+    expect(ok("https://10.0.0.1/x")).toBe(false);
+    expect(ok("https://localhost/x")).toBe(false);
+    expect(ok("https://evil.example/fcm.googleapis.com")).toBe(false);
+  });
+
+  it("skips a saved subscription to another address", () => {
+    const s = store();
+    s.add(sub(1));
+    const file = join(s.dir, "subscriptions.json");
+    const data = JSON.parse(readFileSync(file, "utf8")) as {
+      subscriptions: unknown[];
+    };
+    data.subscriptions.push({ ...sub(2), endpoint: "https://10.0.0.1/x" });
+    writeFileSync(file, JSON.stringify(data));
+    expect(s.list().map((x) => x.endpoint)).toEqual([sub(1).endpoint]);
   });
 });

@@ -12,7 +12,7 @@ import {
 import { PushStore, type Subscription } from "./store.ts";
 
 const sub = (n: number): Subscription => ({
-  endpoint: `https://push.example/${String(n)}`,
+  endpoint: `https://fcm.googleapis.com/fcm/send/${String(n)}`,
   keys: { p256dh: "B".repeat(87), auth: "A".repeat(22) },
 });
 
@@ -229,7 +229,9 @@ describe("sendTest", () => {
     expect(sent.map((s) => [s.endpoint, s.message.tag])).toEqual([
       [sub(2).endpoint, "test"],
     ]);
-    expect(await sendTest(deps, "https://push.example/other")).toBe("unknown");
+    expect(
+      await sendTest(deps, "https://fcm.googleapis.com/fcm/send/other"),
+    ).toBe("unknown");
     expect(sent).toHaveLength(1);
   });
 

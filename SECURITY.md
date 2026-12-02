@@ -20,6 +20,12 @@ The calendar makes three promises. A way around any of them is a vulnerability:
 
 Out of scope: a reverse proxy or CDN set up against the [hosting guide](docs/hosting.md#docker), for example one that caches responses without the login cookie, and attacks that already need access to the server or to the content folder.
 
+## Known limits
+
+These follow from the design and are not treated as vulnerabilities:
+
+- **Notification list**: anyone with the calendar password can subscribe devices. The server keeps the 50 newest subscriptions, so someone who subscribes 50 devices pushes the others out until they visit again. The server only sends to the browsers' push services (Google, Mozilla, Apple, Microsoft).
+
 ## Response
 
 The project is maintained in spare time, so a report gets an answer as soon as possible, with no fixed delay. A fix ships in a new release, followed by a GitHub security advisory that credits the reporter, unless they prefer otherwise.

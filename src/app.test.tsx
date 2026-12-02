@@ -446,7 +446,7 @@ describe("other routes", () => {
 });
 
 describe("web push", () => {
-  const ENDPOINT = "https://push.example/send/abc";
+  const ENDPOINT = "https://fcm.googleapis.com/fcm/send/abc";
   const SUBSCRIPTION = {
     endpoint: ENDPOINT,
     expirationTime: null,
@@ -565,10 +565,24 @@ describe("web push", () => {
       (await post(app, "/api/push/subscription", SUBSCRIPTION)).status,
     ).toBe(401);
     const cookie = await cookieFor(app, "guest password");
-    const plain = { ...SUBSCRIPTION, endpoint: "http://push.example/send/abc" };
-    expect(
-      (await post(app, "/api/push/subscription", plain, cookie)).status,
-    ).toBe(400);
+    for (const endpoint of [
+      "http://fcm.googleapis.com/fcm/send/abc",
+      // Any https address but a browser's push service: the server would send to it.
+      "https://192.168.1.1/admin",
+      "https://fcm.googleapis.com.evil.example/send/abc",
+      "https://push.apple.com.evil.example/send/abc",
+    ]) {
+      expect(
+        (
+          await post(
+            app,
+            "/api/push/subscription",
+            { ...SUBSCRIPTION, endpoint },
+            cookie,
+          )
+        ).status,
+      ).toBe(400);
+    }
     expect(
       (await post(app, "/api/push/subscription", "nope", cookie)).status,
     ).toBe(400);
