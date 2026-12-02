@@ -19,6 +19,12 @@ updates:
       npm-minor-and-patch:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+    # web-push 4 ships as ESM only, without a default export, while
+    # @types/web-push still describes 3.x: the type check passes on a broken
+    # import. Held back until types for 4 exist.
+    ignore:
+      - dependency-name: "web-push"
+        versions: [">=4.0.0"]
 
   # The actions in .github/workflows: bumps the pinned commit and its version
   # comment.
