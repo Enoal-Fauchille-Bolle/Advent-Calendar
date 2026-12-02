@@ -6,9 +6,12 @@ services:
     image: ghcr.io/enoal-fauchille-bolle/advent-calendar:0.4.0
     restart: unless-stopped
     env_file: .env
-    # To try the examples bundled in the image instead of your own content, uncomment:
-    # environment:
-    #   ADVENT_CONTENT_DIR: /app/examples/content
+    environment:
+      # The port inside the container, which the lines below rely on: it wins over
+      # .env. ADVENT_PUBLISHED_PORT chooses the port on the host.
+      ADVENT_PORT: "3000"
+      # To try the examples bundled in the image instead of your own content, uncomment:
+      # ADVENT_CONTENT_DIR: /app/examples/content
     ports:
       # Reachable from this machine only, for a reverse proxy on the same host.
       # ADVENT_BIND=0.0.0.0 in .env opens it to the network.

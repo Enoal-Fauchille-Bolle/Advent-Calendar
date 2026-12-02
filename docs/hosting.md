@@ -15,7 +15,7 @@ Environment variables:
 | `ADVENT_PUBLIC_URL`           | no           | The site's address, such as `https://advent.example.com`; adds the picture to a shared link's card; needed behind a proxy |
 | `ADVENT_STATE_DIR`            | no           | Folder the server writes; `state` by default, `/state` in the image                                                       |
 | `ADVENT_HOST`                 | no           | Address to listen on; `127.0.0.1` by default, `0.0.0.0` in the image                                                      |
-| `ADVENT_PORT`                 | no           | Port; `3000` by default                                                                                                   |
+| `ADVENT_PORT`                 | no           | Port; `3000` by default. The compose file sets it to `3000`: change `ADVENT_PUBLISHED_PORT` instead                       |
 
 A login lasts 60 days. Changing `ADVENT_SESSION_SECRET` signs every device out. After five wrong passwords in a row, the login waits 1, then 5, then 15 minutes between tries; an hour with no wrong password starts the count again.
 
@@ -67,7 +67,7 @@ ADVENT_VAPID_PRIVATE_KEY=...
 ADVENT_VAPID_SUBJECT=https://advent.example.com
 ```
 
-The content folder is `content/` next to the compose file, or the folder `ADVENT_CONTENT` names. The image also holds the example calendar in `/app/examples/content`: uncomment the `environment` lines of the compose file to try it.
+The content folder is `content/` next to the compose file, or the folder `ADVENT_CONTENT` names. The image also holds the example calendar in `/app/examples/content`: uncomment the `ADVENT_CONTENT_DIR` line of the compose file to try it.
 
 ```bash
 docker compose up -d
