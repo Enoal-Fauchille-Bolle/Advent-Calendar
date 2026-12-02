@@ -44,7 +44,7 @@ To make a VAPID key: `pnpm make-vapid`, or with the image only `docker run --rm 
 
 With a VAPID key set (see "Configuration"), the header shows a bell that asks the browser for permission to send notifications. Once allowed, the bell disappears, and each day at the unlock time every subscribed device receives the door's notification, even with the site closed. Tapping it opens the calendar.
 
-- The server checks once a minute. A server that was down at the unlock time sends the notification when it comes back, the same day only; an earlier day is never sent late.
+- The server checks once a minute. A server that was down at the unlock time sends the notification when it comes back, the same day only; an earlier day is never sent late. When the send fails on every device, for example with the network down, the server tries again each minute until midnight.
 - A phone offline at the unlock time still receives the notification once back online, until midnight.
 - In author mode, a paper-plane button takes the bell's place: it sends a test notification to the device that taps it, and to no other.
 - To stop notifications, block them in the browser's site settings. The server forgets a device once its push service reports it gone.

@@ -6,6 +6,7 @@ import {
   openSync,
   readFileSync,
   renameSync,
+  rmSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -90,6 +91,11 @@ export class PushStore {
       if ((error as NodeJS.ErrnoException).code === "EEXIST") return false;
       throw error;
     }
+  }
+
+  /** Gives a claimed day back, so the next check sends it again. */
+  releaseDay(date: string): void {
+    rmSync(join(this.dir, `sent-${date}`), { force: true });
   }
 
   /** Writes a copy, then renames it over the file: a crash never leaves half a file. */

@@ -23,7 +23,7 @@ function setup(
   options: {
     notification?: string;
     days?: Record<number, unknown>;
-    fail?: Record<string, number>;
+    fail?: Record<string, number | undefined>;
   } = {},
 ) {
   const root = mkdtempSync(join(tmpdir(), "schedule-"));
@@ -180,7 +180,45 @@ describe("sendDueDoor", () => {
     expect(lines).toEqual([
       "push failed: status 500",
       "push door=5 sent=0 gone=1 failed=1",
+      "push door=5 retry next minute",
     ]);
+  });
+
+  it("tries again the next minute when every device failed", async () => {
+    const fail: Record<string, number | undefined> = {
+      [sub(1).endpoint]: 500,
+      [sub(2).endpoint]: 503,
+    };
+    const { deps, sent, setNow } = setup({ fail });
+    setNow(at("2026-12-05T08:00:00Z"));
+    await sendDueDoor(deps);
+    expect(sent).toEqual([]);
+
+    fail[sub(1).endpoint] = undefined;
+    setNow(at("2026-12-05T08:01:00Z"));
+    await sendDueDoor(deps);
+    expect(sent.map((s) => s.endpoint)).toEqual([sub(1).endpoint]);
+
+    // One device got it, so the other one is not tried again.
+    fail[sub(2).endpoint] = undefined;
+    setNow(at("2026-12-05T08:02:00Z"));
+    await sendDueDoor(deps);
+    expect(sent).toHaveLength(1);
+  });
+
+  it("tries again when the subscriptions cannot be read", async () => {
+    const { deps, store, sent, setNow } = setup();
+    setNow(at("2026-12-05T08:00:00Z"));
+    writeFileSync(join(store.dir, "subscriptions.json"), "{ broken");
+    await expect(sendDueDoor(deps)).rejects.toThrow();
+
+    writeFileSync(
+      join(store.dir, "subscriptions.json"),
+      JSON.stringify({ subscriptions: [sub(3)] }),
+    );
+    setNow(at("2026-12-05T08:01:00Z"));
+    await sendDueDoor(deps);
+    expect(sent.map((s) => s.endpoint)).toEqual([sub(3).endpoint]);
   });
 });
 

@@ -101,6 +101,6 @@ Once notifications are allowed, the bell goes away on purpose. In author mode, a
 ### Notifications do not arrive
 
 - **Test**: in author mode, the paper-plane button sends a test notification to the device that taps it.
-- **The log at the unlock time**: a line `push door=5 sent=1 gone=0 failed=0` follows each door. `sent=0` with `failed=0` means no device is subscribed; each failure adds a `push failed: …` line.
+- **The log at the unlock time**: a line `push door=5 sent=1 gone=0 failed=0` follows each door. `sent=0` with `failed=0` means no device is subscribed; each failure adds a `push failed: …` line. When every device failed, a `retry next minute` line follows and the server tries again until midnight.
 - **A new VAPID key**: subscriptions made with the old key stop working until each browser visits the site again.
 - **The server was down at the unlock time**: the notification goes out when it comes back, the same day only.

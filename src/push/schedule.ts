@@ -100,7 +100,8 @@ async function sendToAll(
 
 /**
  * Sends today's door when it is open and nobody sent it yet. A day missed while the
- * server was down goes out late the same day, never on a later one.
+ * server was down, or whose send failed on every device, goes out late the same day,
+ * never on a later one.
  */
 export async function sendDueDoor(deps: PushDeps): Promise<void> {
   const { settings } = deps;
@@ -114,19 +115,32 @@ export async function sendDueDoor(deps: PushDeps): Promise<void> {
   if (!isUnlocked(day, settings, now)) return;
   if (!deps.store.claimDay(date)) return;
 
-  const result = await sendToAll(
-    deps,
-    {
-      title: settings.title,
-      body: doorText(deps, day),
-      tag: `door-${String(day)}`,
-      url: "/",
-    },
-    { TTL: secondsLeftToday(local.slice(11)), urgency: "high" },
-  );
+  let result;
+  try {
+    result = await sendToAll(
+      deps,
+      {
+        title: settings.title,
+        body: doorText(deps, day),
+        tag: `door-${String(day)}`,
+        url: "/",
+      },
+      { TTL: secondsLeftToday(local.slice(11)), urgency: "high" },
+    );
+  } catch (error) {
+    // Nothing went out: the next check tries again.
+    deps.store.releaseDay(date);
+    throw error;
+  }
   deps.log(
     `push door=${String(day)} sent=${String(result.sent)} gone=${String(result.gone)} failed=${String(result.failed)}`,
   );
+  // Every device failed, for example with the network down: the next check tries
+  // again, until midnight. Once one device got it, the day counts as sent.
+  if (result.sent === 0 && result.failed > 0) {
+    deps.store.releaseDay(date);
+    deps.log(`push door=${String(day)} retry next minute`);
+  }
 }
 
 export type TestResult = "sent" | "unknown" | "failed";
