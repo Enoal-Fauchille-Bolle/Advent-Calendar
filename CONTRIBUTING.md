@@ -61,6 +61,7 @@ Code, docs and issues written with an AI assistant follow the same rules as any 
 
 ## Releases
 
-1. Set the new version in the `image` line of `deploy/docker-compose.yml`, copy the file into the quick start of the README (`pnpm check` fails until both match), and commit.
-2. Push a tag `vX.Y.Z`. The "Docker image" workflow (`.github/workflows/docker-publish.yml`) runs `pnpm check`, builds the image for `linux/amd64`, pushes `ghcr.io/enoal-fauchille-bolle/advent-calendar` as `X.Y.Z` and `latest`, then creates a GitHub release. git-cliff writes its notes from the commits since the previous final tag.
-3. To test first, push `vX.Y.Z-rc.N`: the image only gets the tag `X.Y.Z-rc.N`, and the GitHub release is marked as a pre-release.
+1. Pick the number: a `!` or `feat` commit since the last tag makes a minor release (`0.4.1` to `0.5.0`), anything else a patch release (`0.4.0` to `0.4.1`), as described in [Updating](docs/hosting.md#updating).
+2. Set the new version in the `image` line of `deploy/docker-compose.yml`, copy the file into the quick start of the README (`pnpm check` fails until both match), and commit.
+3. Push a tag `vX.Y.Z`. The "Docker image" workflow (`.github/workflows/docker-publish.yml`) runs `pnpm check`, builds the image for `linux/amd64`, pushes `ghcr.io/enoal-fauchille-bolle/advent-calendar` as `X.Y.Z` and `latest`, then creates a GitHub release. git-cliff writes its notes from the commits since the previous final tag.
+4. To test first, push `vX.Y.Z-rc.N`: the image only gets the tag `X.Y.Z-rc.N`, and the GitHub release is marked as a pre-release.

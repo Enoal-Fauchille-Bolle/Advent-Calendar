@@ -73,6 +73,19 @@ The content folder is `content/` next to the compose file, or the folder `ADVENT
 docker compose up -d
 ```
 
-To update, change the version in the `image` line, read the release notes, and run `docker compose up -d` again.
-
 The `state` volume keeps the push subscriptions across restarts. By default the port is bound to `127.0.0.1:3000`, for a reverse proxy on the same host; `ADVENT_BIND` and `ADVENT_PUBLISHED_PORT` change it. Behind HTTPS, the proxy must send `X-Forwarded-Proto: https` so the login cookie is marked `Secure`, and `ADVENT_PUBLIC_URL` must hold the site's address: without it, older browsers get `403 Forbidden` when they log in. The proxy must not cache responses: media under `/media/` require the login cookie, and a cache keyed without it would serve them to anyone.
+
+## Updating
+
+Versions follow [Semantic Versioning](https://semver.org/). Before 1.0.0, a minor release (`0.4.1` to `0.5.0`) can need a change on the host; a patch release (`0.4.0` to `0.4.1`) never does. Such a change is listed under **Breaking changes** at the top of the release notes.
+
+A release keeps:
+
+- the keys of `calendar.json` and `day.json`;
+- the `ADVENT_*` variables;
+- the `/content` and `/state` paths of the image;
+- the files the server writes in `/state`;
+- the format of the password hash;
+- the `/healthz` address.
+
+To update, change the version in the `image` line, read the release notes of every version in between, and run `docker compose up -d` again.
