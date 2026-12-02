@@ -114,7 +114,17 @@ export function createApp(deps: AppDeps): Hono<Env> {
     c.header("X-Content-Type-Options", "nosniff");
     c.header("Referrer-Policy", "same-origin");
   });
-  app.use(csrf());
+  // A form must come from this site. Behind an HTTPS proxy the server sees an
+  // http:// address, so the site's public address counts as this site too; a browser
+  // that sends Sec-Fetch-Site needs neither.
+  const publicOrigin =
+    deps.publicUrl === undefined ? undefined : new URL(deps.publicUrl).origin;
+  app.use(
+    csrf({
+      origin: (origin, c) =>
+        origin === new URL(c.req.url).origin || origin === publicOrigin,
+    }),
+  );
 
   app.get("/healthz", (c) => c.text("ok"));
   app.get("/static/style.css", (c) =>

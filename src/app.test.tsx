@@ -178,6 +178,30 @@ describe("login", () => {
     expect(response.status).toBe(403);
   });
 
+  it("accepts a login from the public address behind an HTTPS proxy", async () => {
+    // An older browser sends Origin but no Sec-Fetch-Site; the proxy speaks http.
+    const post = (app: ReturnType<typeof makeApp>) =>
+      app.request(`${ORIGIN}/login`, {
+        method: "POST",
+        headers: {
+          origin: "https://advent.example",
+          "x-forwarded-proto": "https",
+          "content-type": "application/x-www-form-urlencoded",
+        },
+        body: "password=guest+password",
+      });
+    const withUrl = makeApp(
+      {},
+      {},
+      undefined,
+      {},
+      CONTENT,
+      "https://advent.example",
+    );
+    expect((await post(withUrl)).status).toBe(303);
+    expect((await post(makeApp())).status).toBe(403);
+  });
+
   it("ignores an edited cookie", async () => {
     const app = makeApp();
     const cookie = await cookieFor(app, "guest password");

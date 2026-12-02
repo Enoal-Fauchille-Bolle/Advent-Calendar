@@ -4,18 +4,18 @@
 
 Environment variables:
 
-| Variable                      | Required     | Meaning                                                                                            |
-| ----------------------------- | ------------ | -------------------------------------------------------------------------------------------------- |
-| `ADVENT_PASSWORD_HASH`        | yes          | Hash of the shared password, from `pnpm make-hash`                                                 |
-| `ADVENT_AUTHOR_PASSWORD_HASH` | no           | Hash of the author password, which opens every door early                                          |
-| `ADVENT_SESSION_SECRET`       | yes          | At least 32 characters; signs the login cookie                                                     |
-| `ADVENT_CONTENT_DIR`          | no           | Content folder; `content` by default, `/content` in the image                                      |
-| `ADVENT_VAPID_PRIVATE_KEY`    | no           | Turns notifications on; from `pnpm make-vapid`                                                     |
-| `ADVENT_VAPID_SUBJECT`        | with the key | Contact for the push services: the site's `https://` URL or a `mailto:` address                    |
-| `ADVENT_PUBLIC_URL`           | no           | The site's address, such as `https://advent.example.com`; adds the picture to a shared link's card |
-| `ADVENT_STATE_DIR`            | no           | Folder the server writes; `state` by default, `/state` in the image                                |
-| `ADVENT_HOST`                 | no           | Address to listen on; `127.0.0.1` by default, `0.0.0.0` in the image                               |
-| `ADVENT_PORT`                 | no           | Port; `3000` by default                                                                            |
+| Variable                      | Required     | Meaning                                                                                                                   |
+| ----------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `ADVENT_PASSWORD_HASH`        | yes          | Hash of the shared password, from `pnpm make-hash`                                                                        |
+| `ADVENT_AUTHOR_PASSWORD_HASH` | no           | Hash of the author password, which opens every door early                                                                 |
+| `ADVENT_SESSION_SECRET`       | yes          | At least 32 characters; signs the login cookie                                                                            |
+| `ADVENT_CONTENT_DIR`          | no           | Content folder; `content` by default, `/content` in the image                                                             |
+| `ADVENT_VAPID_PRIVATE_KEY`    | no           | Turns notifications on; from `pnpm make-vapid`                                                                            |
+| `ADVENT_VAPID_SUBJECT`        | with the key | Contact for the push services: the site's `https://` URL or a `mailto:` address                                           |
+| `ADVENT_PUBLIC_URL`           | no           | The site's address, such as `https://advent.example.com`; adds the picture to a shared link's card; needed behind a proxy |
+| `ADVENT_STATE_DIR`            | no           | Folder the server writes; `state` by default, `/state` in the image                                                       |
+| `ADVENT_HOST`                 | no           | Address to listen on; `127.0.0.1` by default, `0.0.0.0` in the image                                                      |
+| `ADVENT_PORT`                 | no           | Port; `3000` by default                                                                                                   |
 
 A login lasts 60 days. Changing `ADVENT_SESSION_SECRET` signs every device out. After five wrong passwords in a row, the login waits 1, then 5, then 15 minutes between tries; an hour with no wrong password starts the count again.
 
@@ -75,4 +75,4 @@ docker compose up -d
 
 To update, change the version in the `image` line, read the release notes, and run `docker compose up -d` again.
 
-The `state` volume keeps the push subscriptions across restarts. By default the port is bound to `127.0.0.1:3000`, for a reverse proxy on the same host; `ADVENT_BIND` and `ADVENT_PUBLISHED_PORT` change it. Behind HTTPS, the proxy must send `X-Forwarded-Proto: https` so the login cookie is marked `Secure`. The proxy must not cache responses: media under `/media/` require the login cookie, and a cache keyed without it would serve them to anyone.
+The `state` volume keeps the push subscriptions across restarts. By default the port is bound to `127.0.0.1:3000`, for a reverse proxy on the same host; `ADVENT_BIND` and `ADVENT_PUBLISHED_PORT` change it. Behind HTTPS, the proxy must send `X-Forwarded-Proto: https` so the login cookie is marked `Secure`, and `ADVENT_PUBLIC_URL` must hold the site's address: without it, older browsers get `403 Forbidden` when they log in. The proxy must not cache responses: media under `/media/` require the login cookie, and a cache keyed without it would serve them to anyone.
