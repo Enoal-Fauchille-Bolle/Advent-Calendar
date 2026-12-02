@@ -24,6 +24,7 @@ Out of scope: a reverse proxy or CDN set up against the [hosting guide](docs/hos
 
 These follow from the design and are not treated as vulnerabilities:
 
+- **Door sizes**: the calendar sizes each door from its content, closed doors included, so a tall door hints at a letter and a wide one at a landscape photo. Sizes set in `calendar.json` (`sizes`) replace those hints. The content itself stays hidden until the door opens.
 - **Notification list**: anyone with the calendar password can subscribe devices. The server keeps the 50 newest subscriptions, so someone who subscribes 50 devices pushes the others out until they visit again. The server only sends to the browsers' push services (Google, Mozilla, Apple, Microsoft).
 
 ## Response
