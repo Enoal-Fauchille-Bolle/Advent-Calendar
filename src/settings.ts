@@ -97,19 +97,19 @@ const settingsSchema = z
     animations: z.record(doorNumber, z.enum(DOOR_ANIMATIONS)).default({}),
   })
   .refine((s) => s.firstDay <= s.lastDay, {
-    message: "firstDay must not come after lastDay",
+    error: "firstDay must not come after lastDay",
     path: ["lastDay"],
   })
   .refine((s) => s.lastDay <= daysInMonth(s.year, s.month), {
-    message: "lastDay is past the end of the month",
+    error: "lastDay is past the end of the month",
     path: ["lastDay"],
   })
   .refine((s) => inRange(s, s.sizes), {
-    message: "a door in sizes is outside firstDay to lastDay",
+    error: "a door in sizes is outside firstDay to lastDay",
     path: ["sizes"],
   })
   .refine((s) => inRange(s, s.animations), {
-    message: "a door in animations is outside firstDay to lastDay",
+    error: "a door in animations is outside firstDay to lastDay",
     path: ["animations"],
   });
 
