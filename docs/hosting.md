@@ -75,6 +75,26 @@ docker compose up -d
 
 The `state` volume keeps the push subscriptions across restarts. By default the port is bound to `127.0.0.1:3000`, for a reverse proxy on the same host; `ADVENT_BIND` and `ADVENT_PUBLISHED_PORT` change it. Behind HTTPS, the proxy must send `X-Forwarded-Proto: https` so the login cookie is marked `Secure`, and `ADVENT_PUBLIC_URL` must hold the site's address: without it, older browsers get `403 Forbidden` when they log in. The proxy must not cache responses: media under `/media/` require the login cookie, and a cache keyed without it would serve them to anyone.
 
+## From source
+
+Requires Git, Node 24 and pnpm. In the folder the calendar will live in:
+
+```bash
+git clone https://github.com/Enoal-Fauchille-Bolle/Advent-Calendar.git
+cd Advent-Calendar
+git checkout vX.Y.Z
+pnpm install --frozen-lockfile
+pnpm build
+```
+
+Write `.env` in that folder, with the variables of [Configuration](#configuration) as in the example under [Docker](#docker), then start the server:
+
+```bash
+node --env-file=.env dist/main.js
+```
+
+The server reads the content from `content/` and writes in `state/`, both relative to the folder it starts in; `ADVENT_CONTENT_DIR` and `ADVENT_STATE_DIR` change them. It listens on `127.0.0.1:3000`, for a reverse proxy on the same host: the proxy rules at the end of [Docker](#docker) apply too. To keep it running after the machine restarts, start it from a service manager such as systemd.
+
 ## Updating
 
 Versions follow [Semantic Versioning](https://semver.org/). Before 1.0.0, a minor release (`0.4.1` to `0.5.0`) can need a change on the host; a patch release (`0.4.0` to `0.4.1`) never does. Such a change is listed under **Breaking changes** at the top of the release notes.
@@ -95,7 +115,7 @@ To update:
 3. Install the new version, as it was installed:
    - **Docker Compose**: change the version in the `image` line of the compose file, then run `docker compose up -d`.
    - **Another container tool** (Kubernetes, Podman, ...): change the tag of `ghcr.io/enoal-fauchille-bolle/advent-calendar` where the deployment names it, then deploy again.
-   - **From source**: in the checkout, run `git fetch --tags`, `git checkout vX.Y.Z`, `pnpm install --frozen-lockfile` and `pnpm build`, then restart `pnpm start`.
+   - **From source**: in the checkout, run `git fetch --tags`, `git checkout vX.Y.Z`, `pnpm install --frozen-lockfile` and `pnpm build`, then restart the server.
 4. Check that `/healthz` answers `ok`. If it does not, the log says why: see [Troubleshooting](troubleshooting.md).
 
 ## Backups
