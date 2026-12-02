@@ -27,18 +27,21 @@ filter_commits = true
 # Only final tags count as releases, so a range crossing `v0.2.0-rc.1` is
 # still one block. The tag being released is given with `--tag`.
 tag_pattern = "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
-# The first parser that matches wins, so the `security` scope comes before
-# `feat` and `fix`. Commits have no body (commitlint), so the scope is the only
-# place a security change can be marked. Groups are sorted alphabetically: the
+# The first parser that matches wins. A breaking change (`!` after the type or
+# scope) comes first, whatever its type, so `fix(security)!` lands in Breaking
+# changes and `refactor!` is kept. The `security` scope comes before `feat` and
+# `fix`. Commits have no body (commitlint), so the scope is the only place a
+# security change can be marked. Groups are sorted alphabetically: the
 # `<!-- N -->` prefixes set the display order and `striptags` removes them.
 commit_parsers = [
+  { field = "breaking", pattern = "true", group = "<!-- 0 -->Breaking changes" },
   { message = "^fix\\(ci\\)", skip = true },
-  { message = "^(feat|fix)\\(security\\)", group = "<!-- 0 -->Security" },
-  { message = "^feat", group = "<!-- 1 -->Features" },
-  { message = "^fix", group = "<!-- 2 -->Bug fixes" },
-  { message = "^perf", group = "<!-- 3 -->Performance" },
-  { message = "^build\\(deps", group = "<!-- 4 -->Dependencies" },
-  { message = "^revert", group = "<!-- 5 -->Reverts" },
+  { message = "^(feat|fix)\\(security\\)", group = "<!-- 1 -->Security" },
+  { message = "^feat", group = "<!-- 2 -->Features" },
+  { message = "^fix", group = "<!-- 3 -->Bug fixes" },
+  { message = "^perf", group = "<!-- 4 -->Performance" },
+  { message = "^build\\(deps", group = "<!-- 5 -->Dependencies" },
+  { message = "^revert", group = "<!-- 6 -->Reverts" },
   { message = ".*", skip = true },
 ]
 sort_commits = "oldest"

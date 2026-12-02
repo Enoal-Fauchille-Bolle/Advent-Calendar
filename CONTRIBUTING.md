@@ -49,8 +49,8 @@ It needs Firefox and an ffmpeg built with librsvg. `--date` sets the day shown i
 
 ## Commits
 
-- [Conventional Commits](https://www.conventionalcommits.org/), checked by commitlint in the `commit-msg` hook (`commitlint.config.mjs`): one lowercase line, with no body, no footer and no `!`.
-- The release notes (`cliff.toml`) keep `feat`, `fix`, `perf`, `build(deps…)` and reverts. `feat(security)` and `fix(security)` go in a Security group at the top. `fix(ci)` and the other types are left out, so the type follows what someone running the calendar would notice.
+- [Conventional Commits](https://www.conventionalcommits.org/), checked by commitlint in the `commit-msg` hook (`commitlint.config.mjs`): one lowercase line, with no body and no footer. A change that needs action from someone running the calendar takes a `!` after the type or scope (`feat!: …`, `fix(security)!: …`), see [Updating](docs/hosting.md#updating).
+- The release notes (`cliff.toml`) keep `feat`, `fix`, `perf`, `build(deps…)` and reverts. `feat(security)` and `fix(security)` go in a Security group at the top. A commit with `!` goes in a Breaking changes group above it, whatever its type. `fix(ci)` and the other types are left out, so the type follows what someone running the calendar would notice.
 
 ## AI assistance
 
